@@ -58,7 +58,7 @@ WORKDIR /app
 
 # package-lock.json opsional: kalau ada pakai `npm ci` (reproducible), kalau belum ada `npm install`
 COPY package.json package-lock.json* .npmrc ./
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN if [ -f package-lock.json ]; then npm ci || npm install; else npm install; fi
 
 COPY vite.config.js ./
 COPY public ./public
