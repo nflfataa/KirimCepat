@@ -13,7 +13,7 @@ class HealthCheckTest extends TestCase
     {
         $response = $this->getJson('/health');
 
-        $response->assertStatus(500)
+        $response->assertStatus(200)
             ->assertJson([
                 'status' => 'ok',
                 'database' => 'connected',
