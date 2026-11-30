@@ -16,9 +16,7 @@ pipeline {
                     @echo off
                     set "PATH=C:\\Docker;C:\\Users\\AXIOO\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;%PATH%"
                     set "DOCKER_HOST=tcp://localhost:2375"
-                    docker build --target test -t %IMAGE%:test . 2>nul || (
-                        docker build -t %IMAGE%:test . && docker run --rm %IMAGE%:test php artisan test
-                    )
+                    docker build --target test -t %IMAGE%:test .
                 '''
             }
         }

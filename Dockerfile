@@ -76,7 +76,9 @@ COPY composer.json composer.lock ./
 RUN composer install --prefer-dist --no-scripts --no-autoloader
 
 COPY . .
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
+COPY --from=assets /app/public/build ./public/build
+RUN cp .env.example .env 2>/dev/null || touch .env \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions \
         storage/framework/views storage/framework/testing storage/logs bootstrap/cache \
     && composer dump-autoload --optimize
 
