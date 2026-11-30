@@ -76,7 +76,14 @@ COPY composer.json composer.lock ./
 RUN composer install --prefer-dist --no-scripts --no-autoloader
 
 COPY . .
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions \
+
+# View memakai @vite(...), jadi test yang merender halaman butuh public/build/manifest.json
+COPY --from=assets /app/public/build ./public/build
+
+# .env kosong hanya untuk stage test: komponen dev membaca file ini saat boot, dan
+# .env asli sengaja tidak ikut ke image (lihat .dockerignore). Nilai test dari phpunit.xml.
+RUN touch .env \
+    && mkdir -p storage/framework/cache/data storage/framework/sessions \
         storage/framework/views storage/framework/testing storage/logs bootstrap/cache \
     && composer dump-autoload --optimize
 
