@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Di Azure App Service TLS diakhiri oleh load balancer, sehingga request tiba
+        // sebagai HTTP biasa. Percaya header X-Forwarded-* agar url()/asset()/@vite
+        // menghasilkan https:// (tanpa ini CSS/JS terblokir sebagai mixed content).
+        $middleware->trustProxies(at: '*');
+
         $middleware->redirectGuestsTo(fn () => route('kurir.masuk'));
         $middleware->redirectUsersTo(fn () => route('kurir.dashboard'));
 
