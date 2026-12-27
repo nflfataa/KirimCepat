@@ -114,6 +114,7 @@
 
             <div class="wrap footer-base">
                 <p>Waktu ditampilkan dalam WIB.</p>
+                <p>Versi 1.1 - Azure App Service</p>
                 <p>&copy; {{ date('Y') }} KirimCepat</p>
             </div>
         </footer>
