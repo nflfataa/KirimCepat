@@ -15,6 +15,9 @@ param startupName string = 'kirimcepat'
 @description('Runtime stack Web App (contoh: PHP|8.4 atau PHP|8.3)')
 param phpRuntimeVersion string = 'PHP|8.4'
 
+@description('Versi MySQL Flexible Server (contoh: 8.4 atau 8.0.21)')
+param mysqlVersion string = '8.4'
+
 @description('Username administrator MySQL Flexible Server')
 param dbAdminUsername string = 'kirimcepatadmin'
 
@@ -53,6 +56,7 @@ module appStack 'resources.bicep' = {
     location: location
     resourcePrefix: resourcePrefix
     phpRuntimeVersion: phpRuntimeVersion
+    mysqlVersion: mysqlVersion
     dbAdminUsername: dbAdminUsername
     dbAdminPassword: dbAdminPassword
     appKey: appKey

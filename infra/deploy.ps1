@@ -11,6 +11,7 @@ param(
     [string]$GroupNumber = "13",
     [string]$StartupName = "kirimcepat",
     [string]$PhpRuntimeVersion = "PHP|8.4",
+    [string]$MysqlVersion = "8.4",
     [string]$DbAdminUsername = "kirimcepatadmin",
     [string]$DbAdminPassword = $env:DB_ADMIN_PASSWORD,
     [string]$AppKey = $env:APP_KEY
@@ -49,6 +50,7 @@ if ([string]::IsNullOrWhiteSpace($AppKey)) {
 $cityLower = $CitySuffix.ToLower()
 $suffixPart = if ([string]::IsNullOrWhiteSpace($cityLower)) { "" } else { "-$cityLower" }
 $rgName = "rg-k$GroupNumber-$StartupName$suffixPart"
+$webAppName = "web-k$GroupNumber-$StartupName$suffixPart"
 $deploymentName = "k$GroupNumber-$StartupName$suffixPart-$(Get-Date -Format 'yyyyMMddHHmmss')"
 $templateFile = Join-Path $PSScriptRoot "main.bicep"
 
@@ -68,12 +70,16 @@ az deployment sub create `
         groupNumber="$GroupNumber" `
         startupName="$StartupName" `
         phpRuntimeVersion="$PhpRuntimeVersion" `
+        mysqlVersion="$MysqlVersion" `
         dbAdminUsername="$DbAdminUsername" `
         dbAdminPassword="$DbAdminPassword" `
         appKey="$AppKey"
 
 Write-Host "`n=== Daftar Resource yang Terbentuk di $rgName ==="
 az resource list --resource-group $rgName --output table
+
+Write-Host "`n=== Daftar Nama App Settings di $webAppName (nilai rahasia disembunyikan) ==="
+az webapp config appsettings list --resource-group $rgName --name $webAppName --query "[].name" --output table
 
 Write-Host "`n=== Ringkasan Output ==="
 az deployment sub show --name $deploymentName --query "properties.outputs" --output json

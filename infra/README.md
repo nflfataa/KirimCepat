@@ -7,9 +7,13 @@ Dalam satu perintah deployment (`az deployment sub create`), Bicep akan membentu
 1. **Resource Group** (`rg-k13-kirimcepat` atau `rg-k13-kirimcepat-<kota>`) beserta tag `kelompok=K13` dan `matakuliah=komputasi-awan`.
 2. **App Service Plan Linux F1** (`asp-k13-kirimcepat[-<kota>]`).
 3. **Azure Database for MySQL Flexible Server** (`db-k13-kirimcepat[-<kota>]`, Burstable `Standard_B1ms`, storage minimum 20 GB, MySQL 8.4) + aturan firewall khusus layanan Azure (`0.0.0.0`) + database `kirimcepat` (`utf8mb4`).
-4. **Azure Web App** (`web-k13-kirimcepat[-<kota>]`, runtime `PHP|8.4`, HTTPS-only) beserta seluruh **App Settings** produksi Laravel (`APP_ENV`, `APP_KEY`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ATTR_SSL_CA`, dan driver session/cache/queue).
+4. **Azure Web App** (`web-k13-kirimcepat[-<kota>]`, runtime `PHP|8.4`, HTTPS-only) lengkap dengan Startup Command otomatis untuk memasang konfigurasi Nginx Laravel (`default` jika ada di `/home/site/wwwroot/default`) serta seluruh **App Settings** produksi Laravel (`APP_ENV`, `APP_KEY`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ATTR_SSL_CA=/home/site/wwwroot/certs/azure-mysql-ca-bundle.pem`, dan driver session/cache/queue) yang sudah selaras dengan setup PaaS tim.
 
 > **Keamanan Kredensial:** Tidak ada password database maupun `APP_KEY` yang disimpan di repository. Nilai sensitif dibaca melalui parameter `@secure()` saat eksekusi skrip.
+
+## Prasyarat Izin Azure & Branch
+- **Izin level Subscription:** Karena perintah `az deployment sub create` membuat **Resource Group baru**, akun yang menjalankannya membutuhkan peran **Contributor** atau **Owner** pada level **Subscription** (bukan hanya pada Resource Group). Bila Anda hanya memiliki Contributor di `rg-k13-kirimcepat`, minta Cloud Lead memberi akses sementara di level Subscription, jalankan bersama Cloud Lead, atau uji menggunakan subscription Azure for Students Anda sendiri.
+- **Branch `main`:** Pastikan branch yang berisi folder `infra/` sudah di-merge ke `main` agar `git clone` di bawah langsung mendapatkan folder `infra/` serta file PaaS tim (`default` dan `certs/azure-mysql-ca-bundle.pem`).
 
 ## Cara Menjalankan (Satu Perintah)
 

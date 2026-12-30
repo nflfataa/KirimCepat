@@ -17,6 +17,7 @@ LOCATION="${LOCATION:-indonesiacentral}"
 GROUP_NUMBER="${GROUP_NUMBER:-13}"
 STARTUP_NAME="${STARTUP_NAME:-kirimcepat}"
 PHP_RUNTIME="${PHP_RUNTIME:-PHP|8.4}"
+MYSQL_VERSION="${MYSQL_VERSION:-8.4}"
 DB_ADMIN_USERNAME="${DB_ADMIN_USERNAME:-kirimcepatadmin}"
 
 if ! command -v az >/dev/null 2>&1; then
@@ -53,6 +54,7 @@ else
 fi
 
 RG_NAME="rg-k${GROUP_NUMBER}-${STARTUP_NAME}${SUFFIX_PART}"
+WEB_APP_NAME="web-k${GROUP_NUMBER}-${STARTUP_NAME}${SUFFIX_PART}"
 DEPLOYMENT_NAME="k${GROUP_NUMBER}-${STARTUP_NAME}${SUFFIX_PART}-$(date +%Y%m%d%H%M%S)"
 
 echo "================================================================="
@@ -71,6 +73,7 @@ az deployment sub create \
     groupNumber="$GROUP_NUMBER" \
     startupName="$STARTUP_NAME" \
     phpRuntimeVersion="$PHP_RUNTIME" \
+    mysqlVersion="$MYSQL_VERSION" \
     dbAdminUsername="$DB_ADMIN_USERNAME" \
     dbAdminPassword="$DB_ADMIN_PASSWORD" \
     appKey="$APP_KEY"
@@ -78,6 +81,10 @@ az deployment sub create \
 echo ""
 echo "=== Daftar Resource yang Terbentuk di ${RG_NAME} ==="
 az resource list --resource-group "$RG_NAME" --output table
+
+echo ""
+echo "=== Daftar Nama App Settings di ${WEB_APP_NAME} (nilai rahasia disembunyikan) ==="
+az webapp config appsettings list --resource-group "$RG_NAME" --name "$WEB_APP_NAME" --query "[].name" --output table
 
 echo ""
 echo "=== Ringkasan Output ==="

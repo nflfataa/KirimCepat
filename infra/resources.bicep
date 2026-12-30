@@ -9,6 +9,9 @@ param resourcePrefix string
 @description('Runtime stack Web App')
 param phpRuntimeVersion string = 'PHP|8.4'
 
+@description('Versi MySQL Flexible Server')
+param mysqlVersion string = '8.4'
+
 @description('Username administrator MySQL Flexible Server')
 param dbAdminUsername string
 
@@ -53,9 +56,10 @@ resource mysqlServer 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
     tier: 'Burstable'
   }
   properties: {
+    createMode: 'Default'
     administratorLogin: dbAdminUsername
     administratorLoginPassword: dbAdminPassword
-    version: '8.4'
+    version: mysqlVersion
     storage: {
       storageSizeGB: 20
       autoGrow: 'Disabled'
@@ -66,6 +70,9 @@ resource mysqlServer 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
     }
     highAvailability: {
       mode: 'Disabled'
+    }
+    network: {
+      publicNetworkAccess: 'Enabled'
     }
   }
 }
@@ -101,6 +108,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
     httpsOnly: true
     siteConfig: {
       linuxFxVersion: phpRuntimeVersion
+      appCommandLine: 'if [ -f /home/site/wwwroot/default ]; then cp /home/site/wwwroot/default /etc/nginx/sites-available/default && service nginx reload; fi'
       alwaysOn: false
       ftpsState: 'Disabled'
       minTlsVersion: '1.2'
@@ -171,7 +179,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
         }
         {
           name: 'MYSQL_ATTR_SSL_CA'
-          value: '/etc/ssl/certs/ca-certificates.crt'
+          value: '/home/site/wwwroot/certs/azure-mysql-ca-bundle.pem'
         }
         {
           name: 'SESSION_DRIVER'
